@@ -15,6 +15,9 @@ export const logout = () => request('/api/auth/logout', { method: 'POST' })
 
 export const getProjects = () => request('/api/projects')
 
+export const createProject = (name) =>
+  request('/api/projects', { method: 'POST', body: { name } })
+
 export const getProject = (projectId) => request(`/api/projects/${projectId}`)
 
 export const getVersions = (projectId) => request(`/api/projects/${projectId}/versions`)

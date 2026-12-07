@@ -72,6 +72,7 @@ src/
 | Screen | Designer | Reviewer | Marketing, Sales |
 | --- | --- | --- | --- |
 | Projects and version history | Yes | Yes | Yes |
+| Add a project | Yes | No | No |
 | Upload and run comparison | Yes | No | No |
 | Pending review | View only | Approve or reject | No |
 | Approved changes | Yes | Yes | Own department |

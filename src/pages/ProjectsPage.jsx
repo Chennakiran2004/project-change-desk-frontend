@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import styled from 'styled-components'
 import * as api from '../api/api'
+import { useAuth } from '../auth/AuthContext'
 import useFetch from '../hooks/useFetch'
-import { Card, PageTitle, Spinner, ErrorMessage, EmptyState } from '../components/ui'
+import { Button, Card, Field, PageTitle, Spinner, ErrorMessage, EmptyState } from '../components/ui'
 
 const Grid = styled.div`
   display: grid;
@@ -50,7 +52,68 @@ function BuildingIcon() {
   )
 }
 
+const AddCard = styled(Card)`
+  margin-bottom: 20px;
+  h2 { margin: 0 0 12px; font-size: 16px; }
+`
+
+const AddRow = styled.div`
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  > div { flex: 1; min-width: 220px; margin-bottom: 0; }
+`
+
+// Shown to Designers only. The server checks the role again and decides the
+// organisation itself, so this form cannot create a project anywhere else.
+function AddProjectForm({ onCreated }) {
+  const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      await api.createProject(name.trim())
+      setName('')
+      onCreated()
+    } catch (err) {
+      setError(err)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <AddCard>
+      <h2>Add a project</h2>
+      <form onSubmit={handleSubmit}>
+        <AddRow>
+          <Field>
+            <label htmlFor="project-name">Project name</label>
+            <input
+              id="project-name"
+              type="text"
+              maxLength={200}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </Field>
+          <Button type="submit" disabled={busy || !name.trim()}>
+            {busy ? 'Adding…' : 'Add project'}
+          </Button>
+        </AddRow>
+        <ErrorMessage error={error} />
+      </form>
+    </AddCard>
+  )
+}
+
 export default function ProjectsPage() {
+  const { auth } = useAuth()
   const { data, loading, error, refetch } = useFetch(api.getProjects)
 
   if (loading) return <Spinner />
@@ -60,6 +123,7 @@ export default function ProjectsPage() {
   return (
     <>
       <PageTitle>Projects</PageTitle>
+      {auth.role === 'designer' && <AddProjectForm onCreated={refetch} />}
       <ErrorMessage error={error} onRetry={refetch} />
       {!error && projects.length === 0 && <EmptyState>No projects in your organisation yet.</EmptyState>}
       <Grid>
